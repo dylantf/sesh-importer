@@ -4,6 +4,7 @@ import Std.Env (Env, system_env)
 import Std.Fail (Fail)
 import Std.File (File, fs)
 import Std.Process
+import Kraken.Db
 import SeshImporter.Database
 import SeshImporter.Gear
 import SeshImporter.Parsers (parse_file)
