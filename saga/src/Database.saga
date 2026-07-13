@@ -14,8 +14,8 @@ import Kraken.Db (
   insert_generated,
   insert_auto
 )
-import SagaPgo (Connection, default_config, connect)
 import SagaPgo.Types (pg_int, pg_text, pg_date, maybe_null)
+import SagaPgo (QueryError)
 import SeshImporter.Db.Gear (SeshGearRow, sesh_gear_table)
 import SeshImporter.Db.Sesh (Sport, Sesh, SeshRow, seshes_table)
 import SeshImporter.Db.WindSeshDetails (
@@ -24,10 +24,6 @@ import SeshImporter.Db.WindSeshDetails (
 )
 import SeshImporter.Gear
 import SeshImporter.Parsers (Normalized)
-
-effect DbCtx {
-  fun conn : Unit -> SagaPgo.Connection
-}
 
 hours_to_seconds hours = Float.ceil (hours * 60.0 * 60.0)
 
@@ -81,43 +77,33 @@ build_insertable_sesh_gear (n, sesh_id) = {
 
 #@ Inserts all base seshes and zips into a tuple paired with its inserted id
 insert_seshes rows = {
-  let connection = conn! ()
   Db.insert_all_returning seshes_table rows (fun s -> Db.read s.id)
-  |> Db.all connection
+  |> Db.all
 }
 
 identity x = x
 
 insert_wind_details items = {
-  let connection = conn! ()
-
   let to_insert =
     items
     |> List.map buils_insertable_wind_details
     |> List.filter_map identity
 
   Db.insert_all wind_sesh_details_table to_insert
-  |> Db.exec connection
+  |> Db.exec
 }
 
 insert_gear items = {
-  let connection = conn! ()
-
   items
   |> List.flat_map build_insertable_sesh_gear
   |> Db.insert_all sesh_gear_table
-  |> Db.exec connection
+  |> Db.exec
 }
 
-db_config =
-  { default_config "seshtracker_dev" | user: "dylan", password: "dylan" }
-
-pub fun insert_records : (normalized: List Normalized) -> Unit needs {Fail}
+pub fun insert_records : (normalized: List Normalized) -> Unit needs {Fail, Repo}
 insert_records items = {
-  let db_conn = connect db_config
-
   let result =
-    Db.transaction db_conn (fun () -> {
+    Db.transaction (fun () -> {
       do {
         insertable_seshes <- List.map build_insertable_sesh items
         Ok sesh_ids <- insert_seshes insertable_seshes
@@ -130,8 +116,6 @@ insert_records items = {
         # channel rollback! uses for validation failures.
         Err e -> Err (debug e)
       }
-    } with {
-      conn () = resume db_conn
     })
 
   case result {
@@ -144,4 +128,4 @@ insert_records items = {
       fail! $"database transaction failed: {debug query_error}"
     Err (Db.RolledBack msg) -> fail! $"import rolled back: {msg}"
   }
-} with {Db.postgres_repo, console}
+} with console

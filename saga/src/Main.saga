@@ -5,6 +5,7 @@ import Std.Fail (Fail)
 import Std.File (File, fs)
 import Std.Process
 import Kraken.Db
+import SagaPgo (connect, default_config)
 import SeshImporter.Database
 import SeshImporter.Gear
 import SeshImporter.Parsers (parse_file)
@@ -18,13 +19,18 @@ import_path year = {
 } with system_env
 
 main () = {
+  let db_config =
+    { default_config "seshtracker_dev" | user: "dylan", password: "dylan" }
+  let connection = connect db_config
+  let repo = Db.postgres_repo connection
+
   # One Fail boundary for the whole import: parse failures and the
   # transaction's rolled-back/failed errors all land here.
-  let outcome = {
+  let outcome = ({
     List.range 2012 2026
     |> List.flat_map (fun year -> parse_file year (import_path year))
     |> Database.insert_records
-  } with {
+  } with repo) with {
     fail msg = Err msg
     return value = Ok value
   }
