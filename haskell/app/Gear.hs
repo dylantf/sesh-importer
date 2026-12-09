@@ -109,8 +109,8 @@ boardIds row =
 
 wingId :: (Sport, Day, String) -> Maybe Int
 wingId (sport, day, size) = case (sport, size) of
-  (_, "6m") -> Just 35
-  (_, "5m")
+  (WingFoiling, "6m") -> Just 35
+  (WingFoiling, "5m")
     | before "2024-01-01" day -> Just 36
     | after "2024-01-01" day -> Just 39
   (WingFoiling, "4m")
@@ -121,8 +121,8 @@ wingId (sport, day, size) = case (sport, size) of
     | after "2026-06-29" day -> Just 48
   (Parawinging, "3m")
     | after "2026-06-29" day -> Just 49
-  (_, "5.5m") -> Just 38
-  (_, "3m") -> Just 41
+  (WingFoiling, "5.5m") -> Just 38
+  (WingFoiling, "3m") -> Just 41
   _ -> Nothing
 
 usesWing :: Sport -> Bool

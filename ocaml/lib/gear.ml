@@ -96,9 +96,9 @@ let foil_ids sesh =
 let derive_wing_id sport d size =
   match sport, size with
   | WingFoiling, "6m" -> Some 35
-  | WingFoiling, "5m" when before "2024-01-01" d -> Some 36
+  | WingFoiling, "5m" when before "2024-01-02" d -> Some 36
   | WingFoiling, "5m" when after "2024-01-01" d -> Some 39
-  | WingFoiling, "4m" when before "2024-01-01" d -> Some 37
+  | WingFoiling, "4m" when before "2024-01-02" d -> Some 37
   | WingFoiling, "4m" when after "2024-01-01" d -> Some 40
   | WingFoiling, "5.5m" -> Some 38
   | WingFoiling, "3m" -> Some 41

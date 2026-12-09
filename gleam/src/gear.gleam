@@ -65,7 +65,7 @@ fn derive_kite_id(kite_size: String, sesh_date: Time) -> Option(Int) {
 fn derive_foil_id(sesh_date: Time, foil_name: Option(String)) -> Option(Int) {
   let name = option.unwrap(foil_name, "")
   [
-    GearRule("", before("2019-05-27", sesh_date), 17),
+    GearRule("", before("2019-05-26", sesh_date), 17),
     GearRule("", after("2019-05-27", sesh_date), 18),
     GearRule("Thruster", True, 18),
     GearRule("ART 999", True, 19),
@@ -76,7 +76,9 @@ fn derive_foil_id(sesh_date: Time, foil_name: Option(String)) -> Option(Int) {
     GearRule("Eagle 890", True, 24),
     GearRule("Eagle 990", True, 25),
     GearRule("Ypra-S 785", True, 26),
+    GearRule("Ypra S 785", True, 26),
     GearRule("Ypra-S 1000", True, 27),
+    GearRule("Ypra S 1000", True, 27),
     GearRule("Veloce 890", True, 28),
   ]
   |> derive_gear_id(name)

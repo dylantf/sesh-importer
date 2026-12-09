@@ -1,9 +1,15 @@
 import type { BoardType, Normalized, Sport } from "./parsers";
 
-const before = (dateStr: string, d: Date) => d <= new Date(dateStr);
-const after = (dateStr: string, d: Date) => d >= new Date(dateStr);
+// Session dates are built as local midnight (see parseDate in parsers.ts), so
+// rule dates must be too; `new Date("YYYY-MM-DD")` would be UTC midnight.
+const localDate = (dateStr: string) => {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y!, m! - 1, d);
+};
+const before = (dateStr: string, d: Date) => d <= localDate(dateStr);
+const after = (dateStr: string, d: Date) => d >= localDate(dateStr);
 const between = (start: string, end: string, d: Date) =>
-  d >= new Date(start) && d <= new Date(end);
+  d >= localDate(start) && d <= localDate(end);
 
 function kiteId(d: Date, kiteSize: string): number | null {
   switch (kiteSize) {
@@ -152,24 +158,29 @@ export function boardIds(row: Normalized): number[] {
 }
 
 function wingId(sport: Sport, day: Date, size: string): number | null {
+  if (sport === "parawinging") {
+    switch (size) {
+      case "4m":
+        if (before("2026-06-28", day)) return 42;
+        if (after("2026-06-29", day)) return 48;
+        return null;
+      case "3m":
+        return after("2026-06-29", day) ? 49 : null;
+      default:
+        return null;
+    }
+  }
+  if (sport !== "wing_foiling") return null;
   switch (size) {
     case "6m":
       return 35;
     case "5m":
       return before("2024-01-01", day) ? 36 : 39;
     case "4m":
-      if (sport === "parawinging") {
-        if (before("2026-06-28", day)) return 42;
-        if (after("2026-06-29", day)) return 48;
-        return null;
-      }
       return before("2024-01-01", day) ? 37 : 40;
     case "5.5m":
       return 38;
     case "3m":
-      if (sport === "parawinging") {
-        return after("2026-06-29", day) ? 49 : null;
-      }
       return 41;
     default:
       return null;
