@@ -121,7 +121,7 @@ fn derive_board_id(
     Hydrofoil -> {
       let name = option.unwrap(board_name, "")
       [
-        GearRule("Groove Skate", after("2022-08-10", sesh_date), 31),
+        GearRule("Groove Skate", True, 31),
         GearRule("", after("2022-08-10", sesh_date), 31),
         GearRule("Rocket v2 85L", True, 32),
         GearRule("Rocket v2 60L", True, 34),

@@ -81,7 +81,8 @@ fun derive_board_id : Date
   -> Maybe Int
 derive_board_id date board_type board_name = case board_type {
   Hydrofoil -> case board_name {
-    Just "Groove Skate" | Nothing when date >= mk 2022 8 10 -> Just 31
+    Just "Groove Skate" -> Just 31
+    Nothing when date >= mk 2022 8 10 -> Just 31
     Just "Rocket v2 85L" -> Just 32
     Just "Rocket v2 60L" | Just "Rocket 60L" -> Just 34
     Just "Cruzader 72L" -> Just 47

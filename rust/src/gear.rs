@@ -100,7 +100,8 @@ fn derive_board_id(
     use BoardType::*;
     match board_type {
         Hydrofoil => match board_name {
-            Some("Groove Skate") | None if after("2022-08-10", date) => Some(31),
+            Some("Groove Skate") => Some(31),
+            None if after("2022-08-10", date) => Some(31),
             Some("Rocket v2 85L") => Some(32),
             Some("Rocket v2 60L") | Some("Rocket 60L") => Some(34),
             Some("Flying Fish 40L") => Some(33),

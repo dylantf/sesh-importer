@@ -44,7 +44,7 @@ let private deriveBoardId date boardName boardType =
     match boardType with
     | Hydrofoil ->
         match boardName with
-        | Some "Groove Skate"
+        | Some "Groove Skate" -> Some 31
         | None when after "2022-08-10" date -> Some 31
         | Some "Rocket v2 85L" -> Some 32
         | Some "Rocket v2 60L"
